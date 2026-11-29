@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ассистент стоматологии — демо</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF3F3;--surface:#fff;--ink:#12303A;--mute:#5B7480;--brand:#0E7C7B;--on-brand:#fff;--line:#D3E3E4;--soft:#E1F0EF;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1C21;--surface:#13292F;--ink:#E4F1F1;--mute:#8FAAB3;--brand:#3CB8B0;--on-brand:#06201F;--line:#244148;--soft:#1A343B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1C21;--surface:#13292F;--ink:#E4F1F1;--mute:#8FAAB3;--brand:#3CB8B0;--on-brand:#06201F;--line:#244148;--soft:#1A343B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:22px;flex:none}
+header h1{font-size:16px;line-height:1.2;margin:0;font-weight:800}
+header p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+header p::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2FB56B;margin-right:6px}
+.demo{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--brand);border:1.5px solid var(--brand);border-radius:99px;padding:3px 9px}
+#log{flex:1;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;overflow-wrap:anywhere;animation:in .18s ease-out}
+.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.me{align-self:flex-end;background:var(--brand);color:var(--on-brand);border-bottom-right-radius:5px}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.m{animation:none}}
+.m b{font-weight:800}
+.m h3{margin:0 0 6px;font-size:14.5px;font-weight:800}
+.row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row span:last-child{font-weight:800;white-space:nowrap;color:var(--brand)}
+.note{margin-top:8px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;max-width:96%}
+.chips button{font:inherit;font-size:13.5px;font-weight:500;color:var(--brand);background:var(--surface);border:1.5px solid var(--brand);border-radius:99px;padding:7px 13px;cursor:pointer}
+.chips button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.typing{display:flex;gap:4px;padding:13px 15px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+form{display:flex;gap:8px;padding:10px 12px 12px;background:var(--surface);border-top:1px solid var(--line)}
+input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:10px 16px}
+form button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--brand);color:var(--on-brand);font-size:18px;cursor:pointer}
+.ticket{border-left:4px solid var(--brand);padding-left:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🦷</div>
+    <div><h1>Ваша стоматология</h1><p>Ассистент на связи</p></div>
+    <span class="demo">демо</span>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="f" autocomplete="off">
+    <input id="t" placeholder="Напишите вопрос…" aria-label="Сообщение">
+    <button aria-label="Отправить">➤</button>
+  </form>
+</div>
+<script>
+var N="\u00A0", log=document.getElementById('log'), inp=document.getElementById('t');
+var flow=null;
+var MAIN=['💰 Цены','🦷 Пломбы','📅 Записаться','🛡 Гарантия','🩻 Рентген','😁 Брекеты и виниры'];
+var SERV=['Лечение кариеса','Удаление зуба','Лечение каналов','Металлокерамика','Цирконий','Виниры','Брекеты','Консультация'];
+var TIMES=['09:00','10:30','12:00','14:00','15:30','17:00'];
+
+function rows(a){return a.map(function(r){return '<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('')}
+function p(n){return n.toLocaleString('ru-RU').replace(/\s/g,N)+N+'сом'}
+var PLOMBA='<h3>Лечение кариеса с пломбой</h3>'+rows([['🇰🇷 Escom (Корея)',p(3000)],['🇩🇪 Tetric (Германия)',p(3500)],['🇯🇵 Estelite (Япония)',p(4000)]])+'<div class="note">✅ Гарантия на все пломбы — 3 года</div>';
+var OTHER='<h3>Другие услуги</h3>'+rows([['Удаление зуба','от '+p(2000)],['Лечение канала (машинный файл)',p(3000)],['Металлокерамика',p(5000)],['Цирконий (по акции)',p(10000)],['Композитный винир, 1 зуб',p(4000)],['Рентген',p(200)],['Брекеты на 2 челюсти',p(45000)],['Анестезия и консультация','бесплатно']]);
+
+var INTENTS=[
+ [/нерв|канал|пульпит/,function(){return ['<h3>Удаление нерва и пломбировка канала</h3>'+rows([['Обработка на машинном файле',p(3000)]])+'<div class="note">Анестезия и консультация — бесплатно.</div>',['📅 Записаться','💰 Цены']]}],
+ [/запис|приём|прием|приду|прийти|окошк|время|на\s*завтра/,function(){startBooking();return null}],
+ [/удал|вырв/,function(){return ['<h3>Удаление зуба</h3>'+rows([['Стоимость','от '+p(2000)]])+'<div class="note">Анестезия бесплатно. Точную цену назовёт врач после осмотра — консультация тоже бесплатно.</div>',['📅 Записаться','🩻 Рентген']]}],
+ [/пломб|кариес|escom|tetric|estelite|эском|тетрик|эстелайт|лечени/,function(){return [PLOMBA,['📅 Записаться','💰 Цены']]}],
+ [/гаранти/,function(){return ['<b>Гарантия на все пломбы — 3 года.</b> Если пломба выпадет или треснет в этот срок, переделаем по гарантии.',['🦷 Пломбы','📅 Записаться']]}],
+ [/металл|керам/,function(){return ['<h3>Металлокерамика</h3>'+rows([['Коронка',p(5000)]]),['🦷 Цирконий','📅 Записаться']]}],
+ [/цирк/,function(){return ['<h3>Цирконий</h3>'+rows([['Коронка (по акции)',p(10000)]])+'<div class="note">🔥 Цена действует по акции.</div>',['📅 Записаться','💰 Цены']]}],
+ [/винир|улыб|эстетик|отбел/,function(){return ['<h3>Композитные виниры</h3>'+rows([['1 зуб',p(4000)]])+'<div class="note">Подскажем, сколько зубов нужно, на бесплатной консультации.</div>',['📅 Записаться','😁 Брекеты']]}],
+ [/брекет|прикус|выровн|кривы/,function(){return ['<h3>Брекет-система</h3>'+rows([['На 2 челюсти',p(45000)]])+'<div class="note">Консультация бесплатно — врач оценит прикус и расскажет о сроках.</div>',['📅 Записаться','💰 Цены']]}],
+ [/рентген|снимок/,function(){return ['<h3>Рентген</h3>'+rows([['Снимок',p(200)]]),['📅 Записаться','💰 Цены']]}],
+ [/бесплатн|анестез|консульт|обезбол|больно|боль|страшно|боюсь/,function(){return ['<b>Анестезия и консультация — бесплатно.</b> Лечим комфортно, под обезболиванием. Врач осмотрит и заранее назовёт стоимость, без сюрпризов.',['📅 Записаться','💰 Цены']]}],
+ [/цен|прайс|стоим|сколько|услуг|почём|почем/,function(){return [PLOMBA+'<div style="height:12px"></div>'+OTHER,['📅 Записаться','🛡 Гарантия']]}],
+ [/привет|здравств|добрый|салам|hello|hi\b/,function(){return ['Здравствуйте! 👋 Я помогу узнать цены и записаться на приём. Что вас интересует?',MAIN]}],
+ [/спасиб|благодар/,function(){return ['Пожалуйста! Будем рады видеть вас 😊',['📅 Записаться']]}],
+ [/адрес|где наход|телефон|график|работаете|часы/,function(){return ['Адрес и график работы клиники подставятся здесь в рабочей версии бота. Приём — <b>строго по записи</b>.',['📅 Записаться']]}]
+];
+
+function bubble(cls,html,isText){var d=document.createElement('div');d.className='m '+cls;if(isText)d.textContent=html;else d.innerHTML=html;log.appendChild(d);scroll();return d}
+function scroll(){log.scrollTop=log.scrollHeight}
+function clearChips(){document.querySelectorAll('.chips').forEach(function(c){c.remove()})}
+function chips(list){if(!list||!list.length)return;var c=document.createElement('div');c.className='chips';list.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=function(){send(x)};c.appendChild(b)});log.appendChild(c);scroll()}
+function say(html,ch,delay){
+  var ty=bubble('bot typing','<i></i><i></i><i></i>');
+  return new Promise(function(res){setTimeout(function(){ty.remove();bubble('bot',html);chips(ch);res()},delay||550)});
+}
+
+function startBooking(){
+  flow={step:'name',d:{}};
+  say('Запишу вас на приём. Как вас зовут?',['Отмена']);
+}
+function dayList(){
+  var a=[],d=new Date();
+  for(var i=1;i<=6;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);a.push(x.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'}))}
+  return a;
+}
+function booking(text){
+  var s=flow.step,d=flow.d;
+  if(/^отмена$/i.test(text)){flow=null;say('Запись отменена. Чем ещё помочь?',MAIN);return}
+  if(s==='name'){
+    if(text.length<2){say('Напишите, пожалуйста, ваше имя.',['Отмена']);return}
+    d.name=text;flow.step='phone';say('Приятно познакомиться, '+esc(text)+'! Напишите номер телефона для подтверждения записи.',['Отмена']);
+  }else if(s==='phone'){
+    if(text.replace(/\D/g,'').length<9){say('Не похоже на номер. Введите телефон в формате 0555 123 456.',['Отмена']);return}
+    d.phone=text;flow.step='service';say('Что будем лечить?',SERV.concat(['Отмена']));
+  }else if(s==='service'){
+    d.service=text;flow.step='day';say('Выберите удобный день:',dayList().concat(['Отмена']));
+  }else if(s==='day'){
+    d.day=text;flow.step='time';say('И время:',TIMES.concat(['Отмена']));
+  }else if(s==='time'){
+    d.time=text;flow=null;
+    say('<div class="ticket"><h3>Вы записаны ✅</h3>'+rows([['Имя',esc(d.name)],['Телефон',esc(d.phone)],['Услуга',esc(d.service)],['Когда',esc(d.day)+', '+esc(d.time)]])+'</div><div class="note">Приём строго по записи. Если планы изменятся — напишите нам заранее.<br><small>Демо: заявка никуда не отправляется.</small></div>',['💰 Цены','🛡 Гарантия']);
+  }
+}
+function esc(s){var e=document.createElement('div');e.textContent=s;return e.innerHTML}
+
+function route(text){
+  var t=text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ');
+  for(var i=0;i<INTENTS.length;i++){if(INTENTS[i][0].test(t)){var r=INTENTS[i][1]();if(r)say(r[0],r[1]);return}}
+  say('Пока не уверен, что понял. Я могу подсказать цены, рассказать про гарантию и записать вас на приём.',MAIN);
+}
+function send(text){
+  text=text.trim();if(!text)return;
+  clearChips();bubble('me',text,true);
+  if(flow)booking(text);else route(text);
+}
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var v=inp.value;inp.value='';send(v)});
+
+say('Здравствуйте! 👋 Я ассистент стоматологии. Подскажу цены, расскажу про гарантию и запишу на приём.<div class="note">Анестезия и консультация — бесплатно. Приём строго по записи.</div>',MAIN,400);
+</script>
+</body>
+</html>
